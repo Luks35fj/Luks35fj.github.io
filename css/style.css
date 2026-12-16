@@ -1,0 +1,55 @@
+body{
+    background-color: rgb(12, 0, 21);
+}
+
+.score{
+    color: white;
+    text-align: center;
+    font-size: 25px;
+    font-family: 'Press Start 2P', cursive;
+    z-index: 20;
+}
+
+.jiahao{
+
+    width: 64px;
+    height: auto;
+    position: absolute;
+    z-index: 10;
+
+}
+
+.starNormal{
+    position: absolute;
+    width: 12px;
+    height: auto;
+    z-index: 2;
+}
+
+.starMedium{
+    position: absolute;
+    width: 24px;
+    height: auto;
+    z-index: 2;
+}
+
+.starMeteor{
+    position: absolute;
+    width: 18px;
+    height: auto;
+    z-index: 2;
+}
+
+.octop{
+    position: absolute;
+    width: 32px;
+    height: auto;
+    z-index: 5;
+}
+
+.backgroundStar{
+    position: absolute;
+    width: 9px;
+    height: auto;
+    z-index: 1;
+}

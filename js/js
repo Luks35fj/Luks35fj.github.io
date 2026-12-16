@@ -1,0 +1,177 @@
+let score = 0;
+let jiahao;
+let star;
+let chanceCreateStar;
+let backgroundStar;
+let posJiahao;
+let coin;
+let touch = {};
+let speed;
+
+window.addEventListener("load", init);
+
+function init(){
+    //以下用来记录嘉豪的位置。
+    jiahao = document.querySelector(".jiahao");
+    jiahao.style.left = `${window.innerWidth / 2 - 32}px`;
+    jiahao.style.top = `${window.innerHeight / 2 - 32}px`;
+
+
+    //以下用来触发轮盘、随机刷新星星。吃星星的函数在轮盘函数里触发了。
+    move();
+    document.addEventListener("keydown", function(event){touch[event.key] = true;});
+    document.addEventListener("keyup", function(event){touch[event.key] = false;});
+    createStar();
+    createBackground();
+
+
+
+}
+
+
+
+function move(event){
+    //这是轮盘的函数。已完成！后续需要优化斜角移动加速的问题。
+
+    speed = 2;
+
+    if (touch["a"]) {
+        jiahao.style.left = `${parseInt(jiahao.style.left) - speed}px`;
+        jiahao.style.transform = "scaleX(1)";
+    }
+    if (touch["w"]) {
+        jiahao.style.top = `${parseInt(jiahao.style.top) - speed}px`;
+    }
+    if (touch["s"]) {
+        jiahao.style.top = `${parseInt(jiahao.style.top) + speed}px`;
+    }
+    if (touch["d"]) {
+        jiahao.style.left = `${parseInt(jiahao.style.left) + speed}px`;
+        jiahao.style.transform = "scaleX(-1)";
+    }
+
+    starCollect();
+
+    requestAnimationFrame(move);
+
+}
+
+
+function createStar(){
+    //这是能让不同星星刷新出来的函数，也包含了背景里的星星。优化中……
+
+    for (let i = 0; i < 100; i++) {
+        
+        chanceCreateStar = Math.random();
+        star = document.createElement("img");
+
+        if(chanceCreateStar > 0.95){
+            star.src = "sprites/高级星星.png";
+            star.classList.add("starMedium");
+            star.type = "medium";
+
+        }
+        else if(chanceCreateStar > 0.8){
+            star.src = "sprites/移动的星星.png";
+            star.classList.add("starMeteor");
+            star.type = "meteor";
+
+        }
+        else if(chanceCreateStar > 0){
+            star.src = "sprites/基础星星.png";
+            star.classList.add("starNormal");
+            star.type = "normal";
+
+        }
+
+        star.style.left = `${Math.random() * window.innerWidth}px`;
+        star.style.top = `${Math.random() * window.innerHeight}px`;
+
+        star.classList.add("coin");
+        document.body.appendChild(star);
+
+    }
+    
+}
+
+
+function moveMeteor(){
+
+
+
+
+}
+
+
+
+
+
+function createBackground(){
+
+    //以下是用于背景的素材
+    for (let i = 0; i < 20; i++) {
+        
+        backgroundStar = document.createElement("img")
+        backgroundStar.src = "sprites/背景星星素材.gif";
+        backgroundStar.classList.add("backgroundStar");
+
+        backgroundStar.style.left = `${Math.random() * window.innerWidth}px`;
+        backgroundStar.style.top = `${Math.random() * window.innerHeight}px`;
+
+        document.body.appendChild(backgroundStar);
+
+    }
+
+}
+
+
+function starCollect(){
+    //这是可以让玩家吃掉星星并加分的函数。优化中……
+    posJiahao = jiahao.getBoundingClientRect();
+    coin = document.querySelectorAll(".coin");
+
+    for (let i = 0; i < coin.length; i++) {
+
+        let posStar = coin[i].getBoundingClientRect();
+
+        if(
+            posJiahao.left < posStar.right &&
+            posJiahao.right > posStar.left &&
+            posJiahao.top < posStar.bottom &&
+            posJiahao.bottom > posStar.top
+        ){
+             addScore(coin[i]);
+             coin[i].remove();
+        }
+        
+    }
+
+}
+
+
+function addScore(star){
+
+    switch (star.type) {
+        case "normal":
+            score += 1;
+            break;
+            
+        case "medium":
+            score += 5;
+            break;
+
+        case "meteor":
+            score += 3;
+            break
+    }
+
+    document.querySelector(".score").textContent = `${score}`;
+
+
+}
+
+
+
+
+
+
