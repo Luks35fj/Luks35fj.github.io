@@ -1,4 +1,5 @@
 let score = 0;
+let heart;
 let jiahao;
 let star;
 let chanceCreateStar;
@@ -19,12 +20,28 @@ function init(){
 
     //以下用来触发轮盘、随机刷新星星。吃星星的函数在轮盘函数里触发了。
     move();
-    document.addEventListener("keydown", function(event){touch[event.key] = true;});
-    document.addEventListener("keyup", function(event){touch[event.key] = false;});
-    createStar();
+    document.addEventListener("keydown", jiahaoAnimation);
+    document.addEventListener("keyup", jiahaoAnimation);
+
+
+    setInterval(refreshStar, 500);
     createBackground();
 
+    moveMeteor();
+    setInterval(randomMeteorSpeed, 2000);
 
+
+    //进入全屏
+    document.addEventListener("keydown", function(event){
+    if(event.key === "Control" && !event.repeat){
+        if(!document.fullscreenElement){
+            document.documentElement.requestFullscreen();
+        }
+        else{
+            document.exitFullscreen();
+        }
+    }
+});
 
 }
 
@@ -35,17 +52,17 @@ function move(event){
 
     speed = 2;
 
-    if (touch["a"]) {
+    if (touch["a"]||touch["ArrowLeft"]||touch["A"]) {
         jiahao.style.left = `${parseInt(jiahao.style.left) - speed}px`;
         jiahao.style.transform = "scaleX(1)";
     }
-    if (touch["w"]) {
+    if (touch["w"]||touch["ArrowUp"]||touch["W"]) {
         jiahao.style.top = `${parseInt(jiahao.style.top) - speed}px`;
     }
-    if (touch["s"]) {
+    if (touch["s"]||touch["ArrowDown"]||touch["S"]) {
         jiahao.style.top = `${parseInt(jiahao.style.top) + speed}px`;
     }
-    if (touch["d"]) {
+    if (touch["d"]||touch["ArrowRight"]||touch["D"]) {
         jiahao.style.left = `${parseInt(jiahao.style.left) + speed}px`;
         jiahao.style.transform = "scaleX(-1)";
     }
@@ -57,15 +74,50 @@ function move(event){
 }
 
 
-function createStar(){
-    //这是能让不同星星刷新出来的函数，也包含了背景里的星星。优化中……
+function jiahaoAnimation(event){
 
-    for (let i = 0; i < 100; i++) {
+    touch[event.key] = event.type == "keydown";
+
+    if(
+        touch["a"] || touch["A"] ||
+        touch["d"] || touch["D"] ||
+        touch["w"] || touch["W"] ||
+        touch["s"] || touch["S"] ||
+        touch["ArrowLeft"] || touch["ArrowRight"] ||
+        touch["ArrowUp"] || touch["ArrowDown"]
+    ){
+
+        if(jiahao.getAttribute("src") != "sprites/嘉豪-行走.gif"){
+            jiahao.src = "sprites/嘉豪-行走.gif";
+        }
+
+    }
+    else{
+
+        if(jiahao.src != "sprites/嘉豪.png"){
+            jiahao.src = "sprites/嘉豪.png";
+        }
+
+    }
+
+}
+
+
+function createStar(amount){
+    //这是能让不同星星刷新出来的函数，也包含了背景里的星星。已完成！
+
+    for (let i = 0; i < amount; i++) {
         
         chanceCreateStar = Math.random();
         star = document.createElement("img");
 
-        if(chanceCreateStar > 0.95){
+        if(chanceCreateStar > 0.97){
+            star.src = "sprites/黑洞.png";
+            star.classList.add("blackHole", "obstacle");
+            star.type = "blackhole";
+
+        }
+        else if(chanceCreateStar > 0.9){
             star.src = "sprites/高级星星.png";
             star.classList.add("starMedium");
             star.type = "medium";
@@ -84,8 +136,8 @@ function createStar(){
 
         }
 
-        star.style.left = `${Math.random() * window.innerWidth}px`;
-        star.style.top = `${Math.random() * window.innerHeight}px`;
+        star.style.left = `${Math.random() * window.innerWidth - 10}px`;
+        star.style.top = `${Math.random() * window.innerHeight - 10}px`;
 
         star.classList.add("coin");
         document.body.appendChild(star);
@@ -95,30 +147,60 @@ function createStar(){
 }
 
 
-function moveMeteor(){
+function refreshStar(){
+    let coin = document.querySelectorAll(".coin");
+
+    if(coin.length < 60){
+        createStar(1);
+    }
+}
 
 
+function deleteStar(){
 
+    let meteor = document.querySelectorAll(".starMeteor");
+
+    for (let i = 0; i < meteor.length; i++) {
+        if(
+            parseFloat(meteor[i].style.left) > window.innerWidth - 20 ||
+            parseFloat(meteor[i].style.top) > window.innerHeight - 20 ||
+            parseFloat(meteor[i].style.left) < 0 ||
+            parseFloat(meteor[i].style.top) < 0
+        ){
+            meteor[i].remove();
+        }
+    }
 
 }
 
 
+function moveMeteor(){
 
+    let meteor = document.querySelectorAll(".starMeteor");
 
+    for (let i = 0; i < meteor.length; i++) {
 
-function createBackground(){
+        if(meteor[i].speedX == undefined){
+            meteor[i].speedX = Math.random() * 1 - 0.5;
+            meteor[i].speedY = Math.random() * 1 - 0.5;
+        }
 
-    //以下是用于背景的素材
-    for (let i = 0; i < 20; i++) {
-        
-        backgroundStar = document.createElement("img")
-        backgroundStar.src = "sprites/背景星星素材.gif";
-        backgroundStar.classList.add("backgroundStar");
+        meteor[i].style.left = `${parseFloat(meteor[i].style.left) + meteor[i].speedX}px`;
+        meteor[i].style.top = `${parseFloat(meteor[i].style.top) + meteor[i].speedY}px`;
 
-        backgroundStar.style.left = `${Math.random() * window.innerWidth}px`;
-        backgroundStar.style.top = `${Math.random() * window.innerHeight}px`;
+    }
+    deleteStar();
+    requestAnimationFrame(moveMeteor);
+}
 
-        document.body.appendChild(backgroundStar);
+function randomMeteorSpeed(){
+
+    let meteor = document.querySelectorAll(".starMeteor");
+
+    for(let i = 0; i < meteor.length; i++){
+
+        meteor[i].speedX = Math.random() * 1 - 0.5;
+        meteor[i].speedY = Math.random() * 1 - 0.5;
 
     }
 
@@ -149,9 +231,9 @@ function starCollect(){
 }
 
 
-function addScore(star){
+function addScore(x){
 
-    switch (star.type) {
+    switch (x.type) {
         case "normal":
             score += 1;
             break;
@@ -162,7 +244,11 @@ function addScore(star){
 
         case "meteor":
             score += 3;
-            break
+            break;
+
+        case "blackhole":
+            score += 0;
+            break;
     }
 
     document.querySelector(".score").textContent = `${score}`;
@@ -171,6 +257,24 @@ function addScore(star){
 }
 
 
+
+function createBackground(){
+
+    //以下是用于背景的素材
+    for (let i = 0; i < 20; i++) {
+        
+        backgroundStar = document.createElement("img")
+        backgroundStar.src = "sprites/背景星星素材.gif";
+        backgroundStar.classList.add("backgroundStar");
+
+        backgroundStar.style.left = `${Math.random() * window.innerWidth - 20}px`;
+        backgroundStar.style.top = `${Math.random() * window.innerHeight - 20}px`;
+
+        document.body.appendChild(backgroundStar);
+
+    }
+
+}
 
 
 
