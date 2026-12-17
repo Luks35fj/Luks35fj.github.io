@@ -1,13 +1,22 @@
 let score = 0;
-let heart;
+let heart = 3;
+let maxHeart = 3;
+let canTakeDamage = true;
+
+
 let jiahao;
 let star;
-let chanceCreateStar;
+let obstacle;
+let chanceCreateItem; //只是一个随机摇概率的值；
 let backgroundStar;
 let posJiahao;
 let coin;
 let touch = {};
 let speed;
+
+let frequencyCreateObstacle = 5000;
+
+
 
 window.addEventListener("load", init);
 
@@ -23,12 +32,14 @@ function init(){
     document.addEventListener("keydown", jiahaoAnimation);
     document.addEventListener("keyup", jiahaoAnimation);
 
-
     setInterval(refreshStar, 500);
     createBackground();
 
+    healthValue();
+
     moveMeteor();
     setInterval(randomMeteorSpeed, 2000);
+    setInterval(createObstacle, frequencyCreateObstacle);
 
 
     //进入全屏
@@ -68,7 +79,8 @@ function move(event){
     }
 
     starCollect();
-
+    touchObstacle();
+    checkBoundary();
     requestAnimationFrame(move);
 
 }
@@ -94,9 +106,57 @@ function jiahaoAnimation(event){
     }
     else{
 
-        if(jiahao.src != "sprites/嘉豪.png"){
-            jiahao.src = "sprites/嘉豪.png";
+        if(jiahao.src != "sprites/嘉豪待机.png"){
+            jiahao.src = "sprites/嘉豪待机.png";
         }
+
+    }
+
+}
+
+function checkBoundary() {
+    let maxX = window.innerWidth - jiahao.offsetWidth;
+    let maxY = window.innerHeight - jiahao.offsetHeight;
+
+    let x = parseFloat(jiahao.style.left);
+    let y = parseFloat(jiahao.style.top);
+
+    if (x < 0) {
+        x = 0;
+    }
+    if (x > maxX) {
+        x = maxX;
+    }
+
+    if (y < 0) {
+        y = 0;
+    }
+    if (y > maxY) {
+        y = maxY;
+    }
+
+    jiahao.style.left = `${x}px`;
+    jiahao.style.top = `${y}px`;
+}
+
+
+let getHeart;
+let healthBox;
+function healthValue(){
+
+    healthBox = document.querySelector(".health");
+    healthBox.innerHTML = "";
+
+    for (let i = 0; i < maxHeart; i++) {
+        getHeart = document.createElement("img");
+        if (i < heart) {
+            getHeart.src = "sprites/生命2.png";
+        }
+        else{
+            getHeart.src = "sprites/灰色心.png";
+        }
+
+        healthBox.appendChild(getHeart);
 
     }
 
@@ -108,36 +168,29 @@ function createStar(amount){
 
     for (let i = 0; i < amount; i++) {
         
-        chanceCreateStar = Math.random();
+        chanceCreateItem = Math.random();
         star = document.createElement("img");
 
-        if(chanceCreateStar > 0.97){
-            star.src = "sprites/黑洞.png";
-            star.classList.add("blackHole", "obstacle");
-            star.type = "blackhole";
-
-        }
-        else if(chanceCreateStar > 0.9){
+        if(chanceCreateItem > 0.9){
             star.src = "sprites/高级星星.png";
             star.classList.add("starMedium");
             star.type = "medium";
 
         }
-        else if(chanceCreateStar > 0.8){
+        else if(chanceCreateItem > 0.8){
             star.src = "sprites/移动的星星.png";
             star.classList.add("starMeteor");
             star.type = "meteor";
 
         }
-        else if(chanceCreateStar > 0){
+        else if(chanceCreateItem > 0){
             star.src = "sprites/基础星星.png";
             star.classList.add("starNormal");
             star.type = "normal";
 
         }
-
-        star.style.left = `${Math.random() * window.innerWidth - 10}px`;
-        star.style.top = `${Math.random() * window.innerHeight - 10}px`;
+        star.style.left = `${Math.random() * window.innerWidth - 20}px`;
+        star.style.top = `${Math.random() * window.innerHeight - 20}px`;
 
         star.classList.add("coin");
         document.body.appendChild(star);
@@ -152,6 +205,7 @@ function refreshStar(){
 
     if(coin.length < 60){
         createStar(1);
+        starHitBlackHole();
     }
 }
 
@@ -190,6 +244,7 @@ function moveMeteor(){
 
     }
     deleteStar();
+    starHitBlackHole();
     requestAnimationFrame(moveMeteor);
 }
 
@@ -246,16 +301,56 @@ function addScore(x){
             score += 3;
             break;
 
-        case "blackhole":
-            score += 0;
-            break;
+        case "special":
+            maxHeart += 1;
+            heart += 1;
+            healthValue();
+
     }
-
     document.querySelector(".score").textContent = `${score}`;
-
+    checkSpecialStar();
 
 }
 
+let nextSpecialScore = 50;
+let lastSpecialScore = 0;
+function checkSpecialStar() {
+    if (score >= nextSpecialScore) {
+        createSpecialStar();
+
+        lastSpecialScore = nextSpecialScore;
+
+        if (score < 1000) {
+            nextSpecialScore = lastSpecialScore + 200;
+        }
+        else if (score < 3000) {
+            nextSpecialScore = lastSpecialScore + 300;
+        }
+        else if (score < 4000) {
+            nextSpecialScore = lastSpecialScore + 350;
+        }
+        else {
+            nextSpecialScore = lastSpecialScore + 100;
+        }
+    }
+}
+
+
+function createSpecialStar(){
+
+    let specialStar = document.createElement("img");
+
+        specialStar.src = "sprites/动态大星星.gif";
+        specialStar.classList.add("starSpecial");
+        specialStar.classList.add("coin");
+        specialStar.type = "special";
+    
+    specialStar.style.left = `${Math.random() * window.innerWidth - 20}px`;
+    specialStar.style.top = `${Math.random() * window.innerHeight - 20}px`;
+
+    document.body.appendChild(specialStar);
+
+}
 
 
 function createBackground(){
@@ -276,6 +371,114 @@ function createBackground(){
 
 }
 
+//以下部分用来生成各种负面造物。思路是每一种造物需要不同的函数管理。最后统一到一个生成函数里。
+
+function createObstacle() {
+    let chance = Math.random();
+
+    if (chance > 0.8) {
+        createShadow();
+    }
+    else if (chance > 0.5) {
+        createOctop();
+    }
+    else if (chance > 0.3) {
+        createBlackHole();
+    }
+}
+
+
+function touchObstacle(){
+    //碰到障碍就掉血！
+    posJiahao = jiahao.getBoundingClientRect();
+    obstacle = document.querySelectorAll(".obstacle");
+
+    for (let i = 0; i < obstacle.length; i++) {
+
+        let posObstacle = obstacle[i].getBoundingClientRect();
+
+        if(
+            posJiahao.left < posObstacle.right &&
+            posJiahao.right > posObstacle.left &&
+            posJiahao.top < posObstacle.bottom &&
+            posJiahao.bottom > posObstacle.top
+        ){
+             cutHeart(obstacle[i]);
+             obstacle[i].remove();
+        }
+        
+    }
+
+}
+
+
+function cutHeart(x){
+
+    switch (x.type) {
+
+        case "blackhole":
+            heart -= 1;
+            break;
+    }
+
+    healthValue();
+
+}
 
 
 
+function createBlackHole() {
+    chanceCreateItem = Math.random();
+
+    let obstacle = document.createElement("img");
+
+    obstacle.src = "sprites/黑洞.png";
+    obstacle.classList.add("blackHole", "obstacle");
+    obstacle.type = "blackhole";
+
+    obstacle.style.left = `${Math.random() * window.innerWidth - 50}px`;
+    obstacle.style.top = `${Math.random() * window.innerHeight - 50}px`;
+
+    document.body.appendChild(obstacle);
+
+}
+
+
+function createOctop(){
+
+
+
+}
+
+
+
+
+function createShadow(){
+
+
+
+}
+
+//一些小机制。
+function starHitBlackHole() {
+    let stars = document.querySelectorAll(".coin");
+    let blackHoles = document.querySelectorAll(".blackHole");
+
+    for (let i = 0; i < stars.length; i++) {
+        let starRect = stars[i].getBoundingClientRect();
+
+        for (let j = 0; j < blackHoles.length; j++) {
+            let holeRect = blackHoles[j].getBoundingClientRect();
+
+            if (
+                starRect.left < holeRect.right &&
+                starRect.right > holeRect.left &&
+                starRect.top < holeRect.bottom &&
+                starRect.bottom > holeRect.top
+            ) {
+                stars[i].remove();
+                break;
+            }
+        }
+    }
+}
