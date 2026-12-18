@@ -2,7 +2,7 @@
 LUKS的网页小游戏
 
 ——————————————————————
-# ⭐ Star Collector
+# ⭐ Star Collector DEMO
 
 **A small browser game built with HTML, CSS, and JavaScript.**  
 **一个使用 HTML、CSS 和 JavaScript 制作的网页小游戏。**
