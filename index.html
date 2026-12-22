@@ -5,7 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>帮助小人收集更多星星吧！</title>
     <link rel="stylesheet" href="css/style.css">
-    <script src="js/js" defer></script>
+    <script src="js/player.js" defer></script>
+    <script src="js/stars.js" defer></script>
+    <script src="js/obstacles.js" defer></script>
+    <script src="js/health.js" defer></script>
+    <script src="js/stamina.js" defer></script>
+    <script src="js/skills.js" defer></script>
+    <script src="js/background.js" defer></script>
+    <script src="js/main.js" defer></script>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 </head>
 
@@ -20,9 +27,47 @@
         <img class="jiahao" src="sprites/嘉豪待机.png" alt="1rd" style="top: 290px;left: 600px;">
     </div>
 
+    <div class="gameOver">
+        <div class="gameOverContent">
+            <h1>GAME OVER</h1>
+            <p class="oops">嘉豪阵亡了……</p>
+            <p class="checkScore">最终得分：<span class="finalScore">0</span></p>
+            <button class="restartButton">RESTART</button>
+        </div>
+    </div>
 
-    <div><img class="octop" src="sprites/触手.gif" alt="octop" style="display: none;"></div>
+
+    //技能槽和体力条
+    <div class="skillBar">
+
+    <div class="stamina" id="stamina">
+        <!-- 体力图标之后由 JS 生成 -->
+    </div>
+
+    <div class="skillSlots" id="skillSlots"></div>
+
+</div>
 
 
+
+</div>
+
+    <svg width="0" height="0" style="position:absolute">
+        <filter id="redOverlay">
+            <feFlood flood-color="red"
+                    flood-opacity="0.3"
+                    result="red"/>
+
+            <feComposite in="red"
+                        in2="SourceAlpha"
+                        operator="in"
+                        result="redShape"/>
+
+            <feMerge>
+                <feMergeNode in="SourceGraphic"/>
+                <feMergeNode in="redShape"/>
+            </feMerge>
+        </filter>
+    </svg>
 </body>
 </html>
